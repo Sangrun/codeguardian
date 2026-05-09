@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeGuardian Report - sample_project</title>
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --border-color: #30363d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+            --accent-blue: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-red: #f85149;
+            --accent-orange: #f0883e;
+            --accent-yellow: #d29922;
+            --font-mono: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            padding: 3rem 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .score-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .score-value {
+            font-size: 4rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+        }
+
+        .score-grade {
+            font-size: 1.5rem;
+            font-weight: 600;
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+
+        .grade-a { background: rgba(63, 185, 80, 0.2); color: var(--accent-green); }
+        .grade-b { background: rgba(88, 166, 255, 0.2); color: var(--accent-blue); }
+        .grade-c { background: rgba(210, 153, 34, 0.2); color: var(--accent-yellow); }
+        .grade-d { background: rgba(240, 136, 62, 0.2); color: var(--accent-orange); }
+        .grade-f { background: rgba(248, 81, 73, 0.2); color: var(--accent-red); }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-family: var(--font-mono);
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .severity-chart {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            height: 40px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .severity-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+            min-width: 40px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+        }
+
+        .issues-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .issue-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .issue-card:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .issue-header {
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .severity-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .issue-title {
+            flex: 1;
+            font-weight: 600;
+        }
+
+        .issue-location {
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+        }
+
+        .issue-body {
+            padding: 0 1.5rem 1.5rem;
+            display: none;
+        }
+
+        .issue-card.expanded .issue-body {
+            display: block;
+        }
+
+        .issue-description {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .code-block {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+        }
+
+        .fix-section {
+            background: rgba(63, 185, 80, 0.1);
+            border: 1px solid rgba(63, 185, 80, 0.3);
+            border-radius: 6px;
+            padding: 1rem;
+        }
+
+        .fix-section h4 {
+            color: var(--accent-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .no-issues {
+            text-align: center;
+            padding: 4rem;
+            color: var(--text-secondary);
+        }
+
+        .no-issues h2 {
+            color: var(--accent-green);
+            margin-bottom: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            margin-top: 2rem;
+        }
+
+        .toggle-icon {
+            transition: transform 0.2s;
+        }
+
+        .issue-card.expanded .toggle-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CodeGuardian</h1>
+            <p class="subtitle">AI-Powered Code Review Report</p>
+        </header>
+
+        <div class="score-card">
+            <div class="score-value" style="color: #ef4444">
+                0
+            </div>
+            <div class="score-grade grade-f">
+                Grade F
+            </div>
+            <p style="color: var(--text-secondary); margin-top: 1rem;">
+                sample_project &middot; 3 files &middot; 70 issues
+            </p>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-value">294</div>
+                <div class="metric-label">Lines of Code</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">36</div>
+                <div class="metric-label">Functions</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">12.0</div>
+                <div class="metric-label">Avg Complexity</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value">3.06%</div>
+                <div class="metric-label">Comment Ratio</div>
+            </div>
+        </div>
+
+        <div class="severity-chart" id="severityChart">
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">All (70)</button>
+            <button class="filter-btn" data-filter="critical">Critical (3)</button>
+            <button class="filter-btn" data-filter="high">High (10)</button>
+            <button class="filter-btn" data-filter="medium">Medium (10)</button>
+            <button class="filter-btn" data-filter="low">Low (46)</button>
+            <button class="filter-btn" data-filter="info">Info (1)</button>
+        </div>
+
+        <div class="issues-list" id="issuesList">
+        </div>
+    </div>
+
+    <footer>
+        <p>Generated by CodeGuardian on 2026-05-08T22:26:22.678627</p>
+        <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+            Powered by MiMo-V2.5-Pro &middot; 
+            <a href="https://github.com/yourusername/codeguardian" style="color: var(--accent-blue);">GitHub</a>
+        </p>
+    </footer>
+
+    <script>
+        const reportData = {"project_name": "sample_project", "project_path": "Z:\\Mimo test\\examples\\sample_project", "generated_at": "2026-05-08T22:26:22.678627", "version": "0.1.0", "summary": {"total_issues": 70, "severity_counts": {"critical": 3, "high": 10, "medium": 10, "low": 46, "info": 1}, "category_counts": {"architecture": 2, "code_quality": 10, "security": 9, "performance": 22, "style": 27}, "score": 0, "grade": "F"}, "issues": [{"rule_id": "ARCH-002", "category": "architecture", "severity": "medium", "title": "God Module/File", "description": "File contains 33 functions but only 1 class. This suggests the file has too many responsibilities (God Object anti-pattern).", "file_path": "app.py", "line_start": 1, "line_end": null, "column_start": null, "column_end": null, "code_snippet": null, "fix_suggestion": "Split the file into multiple modules, each with a single responsibility.", "fix_code": null, "references": [], "tags": ["architecture", "god-object", "single-responsibility"], "meta": {}}, {"rule_id": "ARCH-003", "category": "architecture", "severity": "medium", "title": "God Class", "description": "Class 'userManager' appears to have too many methods (28+). Consider splitting into smaller, focused classes.", "file_path": "app.py", "line_start": 64, "line_end": null, "column_start": null, "column_end": null, "code_snippet": null, "fix_suggestion": "Apply the Single Responsibility Principle. Extract related methods into separate classes.", "fix_code": null, "references": [], "tags": ["architecture", "god-class", "single-responsibility"], "meta": {}}, {"rule_id": "QUAL-001", "category": "code_quality", "severity": "high", "title": "Very High Cyclomatic Complexity", "description": "File has cyclomatic complexity of 34. High complexity makes code difficult to test and maintain. Consider refactoring into smaller functions.", "file_path": "app.py", "line_start": 1, "line_end": null, "column_start": null, "column_end": null, "code_snippet": null, "fix_suggestion": "Break down complex functions into smaller, single-purpose functions.", "fix_code": null, "references": [], "tags": ["quality", "complexity", "maintainability"], "meta": {}}, {"rule_id": "QUAL-005", "category": "code_quality", "severity": "low", "title": "TODO Comment Found", "description": "A 'TODO' comment was found in the code. These indicate unfinished work or known issues that should be addressed.", "file_path": "app.py", "line_start": 261, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "# TODO: Refactor this mess", "fix_suggestion": "Resolve the issue described in the comment or create a proper issue/ticket to track it.", "fix_code": null, "references": [], "tags": ["quality", "technical-debt", "todo"], "meta": {}}, {"rule_id": "QUAL-005", "category": "code_quality", "severity": "low", "title": "FIXME Comment Found", "description": "A 'FIXME' comment was found in the code. These indicate unfinished work or known issues that should be addressed.", "file_path": "app.py", "line_start": 262, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "# FIXME: Memory leak here", "fix_suggestion": "Resolve the issue described in the comment or create a proper issue/ticket to track it.", "fix_code": null, "references": [], "tags": ["quality", "technical-debt", "fixme"], "meta": {}}, {"rule_id": "QUAL-005", "category": "code_quality", "severity": "medium", "title": "HACK Comment Found", "description": "A 'HACK' comment was found in the code. These indicate unfinished work or known issues that should be addressed.", "file_path": "app.py", "line_start": 263, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "# HACK: Temporary workaround", "fix_suggestion": "Resolve the issue described in the comment or create a proper issue/ticket to track it.", "fix_code": null, "references": [], "tags": ["quality", "technical-debt", "hack"], "meta": {}}, {"rule_id": "QUAL-005", "category": "code_quality", "severity": "medium", "title": "XXX Comment Found", "description": "A 'XXX' comment was found in the code. These indicate unfinished work or known issues that should be addressed.", "file_path": "app.py", "line_start": 264, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "# XXX: Don't forget to fix this", "fix_suggestion": "Resolve the issue described in the comment or create a proper issue/ticket to track it.", "fix_code": null, "references": [], "tags": ["quality", "technical-debt", "xxx"], "meta": {}}, {"rule_id": "QUAL-006", "category": "code_quality", "severity": "high", "title": "Bare Except Clause", "description": "A bare 'except:' clause catches all exceptions including SystemExit and KeyboardInterrupt. This can mask critical errors.", "file_path": "app.py", "line_start": 252, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "except:", "fix_suggestion": "Catch specific exceptions instead of all exceptions.", "fix_code": "try:\n    ...\nexcept ValueError as e:\n    logger.error(f'Invalid value: {e}')", "references": [], "tags": ["quality", "exception-handling", "best-practice"], "meta": {}}, {"rule_id": "QUAL-006", "category": "code_quality", "severity": "high", "title": "Bare Except Clause", "description": "A bare 'except:' clause catches all exceptions including SystemExit and KeyboardInterrupt. This can mask critical errors.", "file_path": "app.py", "line_start": 257, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "except:", "fix_suggestion": "Catch specific exceptions instead of all exceptions.", "fix_code": "try:\n    ...\nexcept ValueError as e:\n    logger.error(f'Invalid value: {e}')", "references": [], "tags": ["quality", "exception-handling", "best-practice"], "meta": {}}, {"rule_id": "QUAL-008", "category": "code_quality", "severity": "low", "title": "Debug Code: print() statement", "description": "print() statement found in production code. Debug statements should be removed before deployment.", "file_path": "app.py", "line_start": 224, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "print(\"Deep nesting!\")", "fix_suggestion": "Remove debug statements or replace with proper logging.", "fix_code": null, "references": [], "tags": ["quality", "debug", "production"], "meta": {}}, {"rule_id": "QUAL-008", "category": "code_quality", "severity": "low", "title": "Debug Code: print() statement", "description": "print() statement found in production code. Debug statements should be removed before deployment.", "file_path": "app.py", "line_start": 244, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "print(f\"Processing: {item}\")", "fix_suggestion": "Remove debug statements or replace with proper logging.", "fix_code": null, "references": [], "tags": ["quality", "debug", "production"], "meta": {}}, {"rule_id": "QUAL-008", "category": "code_quality", "severity": "low", "title": "Debug Code: print() statement", "description": "print() statement found in production code. Debug statements should be removed before deployment.", "file_path": "app.py", "line_start": 267, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "print(\"Starting app...\")", "fix_suggestion": "Remove debug statements or replace with proper logging.", "fix_code": null, "references": [], "tags": ["quality", "debug", "production"], "meta": {}}, {"rule_id": "SEC-001", "category": "security", "severity": "critical", "title": "Hardcoded API Key", "description": "Detected hardcoded api key in source code. Secrets should never be committed to version control. Use environment variables or a secure vault.", "file_path": "app.py", "line_start": 11, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "API_KEY = \"sk-abcdefghijklmnopqrstuvwxyz123456\"", "fix_suggestion": "Move the secret to an environment variable or use a secret management service.", "fix_code": "# Use environment variables\nimport os\nAPI_KEY = os.getenv('API_KEY')", "references": [], "tags": ["security", "secret", "credentials"], "meta": {}}, {"rule_id": "SEC-001", "category": "security", "severity": "critical", "title": "Hardcoded OpenAI API Key", "description": "Detected hardcoded openai api key in source code. Secrets should never be committed to version control. Use environment variables or a secure vault.", "file_path": "app.py", "line_start": 11, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "API_KEY = \"sk-abcdefghijklmnopqrstuvwxyz123456\"", "fix_suggestion": "Move the secret to an environment variable or use a secret management service.", "fix_code": "# Use environment variables\nimport os\nAPI_KEY = os.getenv('API_KEY')", "references": [], "tags": ["security", "secret", "credentials"], "meta": {}}, {"rule_id": "SEC-001", "category": "security", "severity": "critical", "title": "Hardcoded Password", "description": "Detected hardcoded password in source code. Secrets should never be committed to version control. Use environment variables or a secure vault.", "file_path": "app.py", "line_start": 12, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "DATABASE_PASSWORD = \"super_secret_password_123\"", "fix_suggestion": "Move the secret to an environment variable or use a secret management service.", "fix_code": "# Use environment variables\nimport os\nAPI_KEY = os.getenv('API_KEY')", "references": [], "tags": ["security", "secret", "credentials"], "meta": {}}, {"rule_id": "SEC-003", "category": "security", "severity": "high", "title": "Potential XSS Vulnerability", "description": "Unsafe template rendering (Flask) detected. User input may be rendered without proper escaping.", "file_path": "app.py", "line_start": 47, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "return render_template_string(html)", "fix_suggestion": "Always escape user input before rendering in HTML context.", "fix_code": "# Safe: Use textContent instead of innerHTML\nelement.textContent = userInput", "references": [], "tags": ["security", "xss", "injection"], "meta": {}}, {"rule_id": "SEC-004", "category": "security", "severity": "high", "title": "Unsafe Function Call: eval()", "description": "eval() can lead to arbitrary code execution. Avoid using it with untrusted input.", "file_path": "app.py", "line_start": 53, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "eval(request.args.get(\"cmd\", \"\"))", "fix_suggestion": "Replace eval() with a safer alternative or validate all inputs.", "fix_code": null, "references": [], "tags": ["security", "unsafe-function", "rce"], "meta": {}}, {"rule_id": "SEC-004", "category": "security", "severity": "high", "title": "Unsafe Function Call: pickle.loads()", "description": "pickle.loads() can lead to insecure deserialization. Avoid using it with untrusted input.", "file_path": "app.py", "line_start": 173, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.users = pickle.loads(data)", "fix_suggestion": "Replace pickle.loads() with a safer alternative or validate all inputs.", "fix_code": null, "references": [], "tags": ["security", "unsafe-function", "rce"], "meta": {}}, {"rule_id": "SEC-005", "category": "security", "severity": "medium", "title": "Weak Cryptography: MD5", "description": "MD5 is used. MD5 is cryptographically broken. Use modern alternatives like SHA-256, AES-GCM, or secrets module.", "file_path": "app.py", "line_start": 60, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "hashed = hashlib.md5(password.encode()).hexdigest()", "fix_suggestion": "Replace MD5 with a secure alternative.", "fix_code": null, "references": [], "tags": ["security", "cryptography", "weak-algorithm"], "meta": {}}, {"rule_id": "SEC-005", "category": "security", "severity": "medium", "title": "Weak Cryptography: MD5", "description": "MD5 is used. MD5 is cryptographically broken. Use modern alternatives like SHA-256, AES-GCM, or secrets module.", "file_path": "app.py", "line_start": 185, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "return hashlib.md5(password.encode()).hexdigest()", "fix_suggestion": "Replace MD5 with a secure alternative.", "fix_code": null, "references": [], "tags": ["security", "cryptography", "weak-algorithm"], "meta": {}}, {"rule_id": "SEC-005", "category": "security", "severity": "medium", "title": "Weak Cryptography: random.random", "description": "random.random is used. Not cryptographically secure. Use modern alternatives like SHA-256, AES-GCM, or secrets module.", "file_path": "app.py", "line_start": 192, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "return str(random.random())", "fix_suggestion": "Replace random.random with a secure alternative.", "fix_code": null, "references": [], "tags": ["security", "cryptography", "weak-algorithm"], "meta": {}}, {"rule_id": "PERF-002", "category": "performance", "severity": "medium", "title": "Nested Loops Detected", "description": "Two levels of nested loops detected. Time complexity is O(n^2). Consider optimizing with hash maps or database queries.", "file_path": "app.py", "line_start": 24, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "for sub_item in item:", "fix_suggestion": "Use a dictionary/hash map for O(1) lookups instead of nested iteration.", "fix_code": null, "references": [], "tags": ["performance", "complexity", "nested-loops"], "meta": {}}, {"rule_id": "PERF-001", "category": "performance", "severity": "high", "title": "Deeply Nested Loops", "description": "Detected 3 levels of nested loops. Time complexity is O(n^3), which can cause severe performance degradation with large datasets.", "file_path": "app.py", "line_start": 25, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "for deep_item in sub_item:", "fix_suggestion": "Consider using more efficient algorithms, data structures, or database operations to avoid deep nesting.", "fix_code": null, "references": [], "tags": ["performance", "complexity", "nested-loops"], "meta": {}}, {"rule_id": "PERF-003", "category": "performance", "severity": "high", "title": "Potential N+1 Query Problem", "description": "Database query detected inside a loop. This causes N+1 queries (1 for the list + N for each item), severely impacting performance.", "file_path": "app.py", "line_start": 115, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "for user in self.users:", "fix_suggestion": "Use JOIN/fetch_related/eager loading to fetch all related data in a single query.", "fix_code": "# Django: Use select_related or prefetch_related\nusers = User.objects.prefetch_related('posts').all()", "references": [], "tags": ["performance", "database", "n-plus-one"], "meta": {}}, {"rule_id": "PERF-003", "category": "performance", "severity": "high", "title": "Potential N+1 Query Problem", "description": "Database query detected inside a loop. This causes N+1 queries (1 for the list + N for each item), severely impacting performance.", "file_path": "app.py", "line_start": 134, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "for user in self.users:", "fix_suggestion": "Use JOIN/fetch_related/eager loading to fetch all related data in a single query.", "fix_code": "# Django: Use select_related or prefetch_related\nusers = User.objects.prefetch_related('posts').all()", "references": [], "tags": ["performance", "database", "n-plus-one"], "meta": {}}, {"rule_id": "PERF-003", "category": "performance", "severity": "high", "title": "Potential N+1 Query Problem", "description": "Database query detected inside a loop. This causes N+1 queries (1 for the list + N for each item), severely impacting performance.", "file_path": "app.py", "line_start": 141, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "for user in self.users:", "fix_suggestion": "Use JOIN/fetch_related/eager loading to fetch all related data in a single query.", "fix_code": "# Django: Use select_related or prefetch_related\nusers = User.objects.prefetch_related('posts').all()", "references": [], "tags": ["performance", "database", "n-plus-one"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "medium", "title": "Potential Memory Leak: Global variable modification", "description": "Global variable modification can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 16, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "# Global cache - MEMORY LEAK ISSUE", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "low", "title": "Potential Memory Leak: List accumulation in class", "description": "List accumulation in class can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 68, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.users = []", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "low", "title": "Potential Memory Leak: List accumulation in class", "description": "List accumulation in class can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 69, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.data = []", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "low", "title": "Potential Memory Leak: List accumulation in class", "description": "List accumulation in class can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 70, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.cache = []", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "low", "title": "Potential Memory Leak: List accumulation in class", "description": "List accumulation in class can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 80, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.fields = []", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "low", "title": "Potential Memory Leak: List accumulation in class", "description": "List accumulation in class can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 81, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.relations = []", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "low", "title": "Potential Memory Leak: List accumulation in class", "description": "List accumulation in class can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 84, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.options = []", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "low", "title": "Potential Memory Leak: List accumulation in class", "description": "List accumulation in class can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 86, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.tags = []", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "low", "title": "Potential Memory Leak: List accumulation in class", "description": "List accumulation in class can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 89, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.logs = []", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "low", "title": "Potential Memory Leak: List accumulation in class", "description": "List accumulation in class can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 90, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.errors = []", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "low", "title": "Potential Memory Leak: List accumulation in class", "description": "List accumulation in class can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 91, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.warnings = []", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "low", "title": "Potential Memory Leak: List accumulation in class", "description": "List accumulation in class can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 92, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.info = []", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "low", "title": "Potential Memory Leak: List accumulation in class", "description": "List accumulation in class can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 93, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.debug = []", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "low", "title": "Potential Memory Leak: List accumulation in class", "description": "List accumulation in class can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 94, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.trace = []", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-004", "category": "performance", "severity": "low", "title": "Potential Memory Leak: List accumulation in class", "description": "List accumulation in class can cause memory to grow unbounded over time.", "file_path": "app.py", "line_start": 204, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "self.logs = []", "fix_suggestion": "Ensure proper cleanup, use bounded collections, or remove references when no longer needed.", "fix_code": null, "references": [], "tags": ["performance", "memory-leak", "memory"], "meta": {}}, {"rule_id": "PERF-005", "category": "performance", "severity": "medium", "title": "Blocking Call: Synchronous HTTP request", "description": "Synchronous HTTP request blocks the execution thread. In async/concurrent contexts, this reduces throughput.", "file_path": "app.py", "line_start": 231, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "response = requests.get(\"https://api.example.com/data\")", "fix_suggestion": "Use async/await equivalents or run blocking operations in a thread pool.", "fix_code": null, "references": [], "tags": ["performance", "blocking", "async"], "meta": {}}, {"rule_id": "PERF-005", "category": "performance", "severity": "low", "title": "Blocking Call: Synchronous file read", "description": "Synchronous file read blocks the execution thread. In async/concurrent contexts, this reduces throughput.", "file_path": "app.py", "line_start": 256, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "data = open(\"file.txt\").read()", "fix_suggestion": "Use async/await equivalents or run blocking operations in a thread pool.", "fix_code": null, "references": [], "tags": ["performance", "blocking", "async"], "meta": {}}, {"rule_id": "STYLE-001", "category": "style", "severity": "low", "title": "Line Too Long", "description": "Line exceeds 120 characters (277 chars). Long lines reduce readability.", "file_path": "app.py", "line_start": 96, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "    def add_user(self, name, email, password, role, status, created_at, updated_at, deleted_at, avat...", "fix_suggestion": "Break the line into multiple lines or use intermediate variables.", "fix_code": null, "references": [], "tags": ["style", "readability"], "meta": {}}, {"rule_id": "STYLE-004", "category": "style", "severity": "info", "title": "Constant Not UPPER_CASE", "description": "Constant 'app' should use UPPER_CASE naming.", "file_path": "app.py", "line_start": 8, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "app = Flask(__name__)", "fix_suggestion": "Rename the constant to use all uppercase letters.", "fix_code": null, "references": [], "tags": ["style", "naming", "pep8"], "meta": {}}, {"rule_id": "STYLE-002", "category": "style", "severity": "low", "title": "Class Name Not PascalCase", "description": "Class 'userManager' should use PascalCase (start with uppercase).", "file_path": "app.py", "line_start": 64, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "class userManager:", "fix_suggestion": "Rename the class to start with an uppercase letter.", "fix_code": null, "references": [], "tags": ["style", "naming", "pep8"], "meta": {}}, {"rule_id": "STYLE-003", "category": "style", "severity": "low", "title": "Function Name Not snake_case", "description": "Function 'VeryImportantFunction' should use snake_case (lowercase with underscores).", "file_path": "app.py", "line_start": 214, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def VeryImportantFunction(data, flag, mode, option, config, settings, params, args, kwargs):", "fix_suggestion": "Rename the function to use lowercase with underscores.", "fix_code": null, "references": [], "tags": ["style", "naming", "pep8"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'add_user' is missing a docstring.", "file_path": "app.py", "line_start": 96, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def add_user(self, name, email, password, role, status, created_at, updated_at, deleted_at, avatar, bio, phone, address, city, country, zip_code, timezone, language, preferences, permissions, tokens, sessions, notifications, messages, activities, logs, settings, metadata):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'get_all_users' is missing a docstring.", "file_path": "app.py", "line_start": 111, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def get_all_users(self):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'find_user' is missing a docstring.", "file_path": "app.py", "line_start": 114, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def find_user(self, user_id):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'update_user' is missing a docstring.", "file_path": "app.py", "line_start": 120, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def update_user(self, user_id, data):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'delete_user' is missing a docstring.", "file_path": "app.py", "line_start": 126, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def delete_user(self, user_id):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'search_users' is missing a docstring.", "file_path": "app.py", "line_start": 132, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def search_users(self, query):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'filter_users' is missing a docstring.", "file_path": "app.py", "line_start": 139, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def filter_users(self, role=None, status=None):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'sort_users' is missing a docstring.", "file_path": "app.py", "line_start": 148, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def sort_users(self, field, direction=\"asc\"):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'paginate_users' is missing a docstring.", "file_path": "app.py", "line_start": 151, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def paginate_users(self, page=1, per_page=10):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'count_users' is missing a docstring.", "file_path": "app.py", "line_start": 156, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def count_users(self):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'export_users' is missing a docstring.", "file_path": "app.py", "line_start": 159, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def export_users(self):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'import_users' is missing a docstring.", "file_path": "app.py", "line_start": 163, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def import_users(self, data):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'backup_users' is missing a docstring.", "file_path": "app.py", "line_start": 167, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def backup_users(self):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'restore_users' is missing a docstring.", "file_path": "app.py", "line_start": 171, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def restore_users(self, data):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'validate_user' is missing a docstring.", "file_path": "app.py", "line_start": 175, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def validate_user(self, user):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'hash_password' is missing a docstring.", "file_path": "app.py", "line_start": 184, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def hash_password(self, password):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'check_password' is missing a docstring.", "file_path": "app.py", "line_start": 187, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def check_password(self, password, hashed):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'generate_token' is missing a docstring.", "file_path": "app.py", "line_start": 190, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def generate_token(self):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'verify_token' is missing a docstring.", "file_path": "app.py", "line_start": 194, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def verify_token(self, token):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'log_activity' is missing a docstring.", "file_path": "app.py", "line_start": 197, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def log_activity(self, action, user_id=None):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'get_logs' is missing a docstring.", "file_path": "app.py", "line_start": 200, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def get_logs(self):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'clear_logs' is missing a docstring.", "file_path": "app.py", "line_start": 203, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def clear_logs(self):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}, {"rule_id": "STYLE-007", "category": "style", "severity": "low", "title": "Missing Function Docstring", "description": "Function 'get_stats' is missing a docstring.", "file_path": "app.py", "line_start": 206, "line_end": null, "column_start": null, "column_end": null, "code_snippet": "def get_stats(self):", "fix_suggestion": "Add a docstring describing the function's purpose, parameters, and return value.", "fix_code": "def my_function():\n    \"\"\"Brief description.\n    \n    Returns:\n        Description of return value.\n    \"\"\"", "references": [], "tags": ["style", "documentation", "docstring"], "meta": {}}], "metrics": {"total_files": 3, "total_lines_of_code": 294, "total_lines_of_comments": 9, "total_functions": 36, "total_classes": 1, "languages": {"python": 3}, "file_metrics": {"app.py": {"file_path": "app.py", "language": "python", "lines_of_code": 269, "lines_of_comments": 9, "blank_lines": 57, "functions": 33, "classes": 1, "average_function_length": 0.0, "max_function_length": 0, "cyclomatic_complexity": 34, "max_cyclomatic_complexity": 0, "cognitive_complexity": 30, "import_count": 10, "dependency_count": 0}, "config.py": {"file_path": "config.py", "language": "python", "lines_of_code": 6, "lines_of_comments": 0, "blank_lines": 2, "functions": 0, "classes": 0, "average_function_length": 0.0, "max_function_length": 0, "cyclomatic_complexity": 1, "max_cyclomatic_complexity": 0, "cognitive_complexity": 0, "import_count": 0, "dependency_count": 0}, "utils.py": {"file_path": "utils.py", "language": "python", "lines_of_code": 19, "lines_of_comments": 0, "blank_lines": 8, "functions": 3, "classes": 0, "average_function_length": 0.0, "max_function_length": 0, "cyclomatic_complexity": 1, "max_cyclomatic_complexity": 0, "cognitive_complexity": 0, "import_count": 1, "dependency_count": 0}}, "average_cyclomatic_complexity": 12.0, "max_cyclomatic_complexity": 34, "comment_ratio": 3.06, "duplicate_lines": 0, "duplicate_ratio": 0.0}};
+        const severityColors = {"critical": "#ef4444", "high": "#f97316", "medium": "#eab308", "low": "#3b82f6", "info": "#6b7280"};
+        const categoryIcons = {"architecture": "\ud83c\udfd7\ufe0f", "code_quality": "\u2728", "security": "\ud83d\udd12", "performance": "\u26a1", "style": "\ud83c\udfa8"};
+
+        function renderSeverityChart() {
+            const chart = document.getElementById('severityChart');
+            const counts = reportData.summary.severity_counts;
+            const total = reportData.summary.total_issues;
+
+            if (total === 0) {
+                chart.style.display = 'none';
+                return;
+            }
+
+            const order = ['critical', 'high', 'medium', 'low', 'info'];
+            order.forEach(sev => {
+                const count = counts[sev] || 0;
+                if (count > 0) {
+                    const bar = document.createElement('div');
+                    bar.className = 'severity-bar';
+                    bar.style.background = severityColors[sev];
+                    bar.style.width = `${(count / total * 100)}%`;
+                    bar.textContent = count;
+                    chart.appendChild(bar);
+                }
+            });
+        }
+
+        function renderIssues(filter = 'all') {
+            const container = document.getElementById('issuesList');
+            container.innerHTML = '';
+
+            let issues = reportData.issues;
+            if (filter !== 'all') {
+                issues = issues.filter(i => i.severity === filter);
+            }
+
+            if (issues.length === 0) {
+                container.innerHTML = `
+                    <div class="no-issues">
+                        <h2>No Issues Found</h2>
+                        <p>Great job! No issues match the current filter.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            issues.sort((a, b) => {
+                const sevOrder = {critical: 0, high: 1, medium: 2, low: 3, info: 4};
+                return sevOrder[a.severity] - sevOrder[b.severity];
+            });
+
+            issues.forEach(issue => {
+                const card = document.createElement('div');
+                card.className = 'issue-card';
+                card.dataset.severity = issue.severity;
+
+                const icon = categoryIcons[issue.category] || '🔍';
+
+                var snippet_html = issue.code_snippet ? '<div class="code-block">' + escapeHtml(issue.code_snippet) + '</div>' : '';
+                var fix_html = issue.fix_suggestion ? '<div class="fix-section"><h4>Fix Suggestion</h4><p>' + issue.fix_suggestion + '</p>' + (issue.fix_code ? '<div class="code-block">' + escapeHtml(issue.fix_code) + '</div>' : '') + '</div>' : '';
+                card.innerHTML = '<div class="issue-header" onclick="toggleIssue(this)"><span class="severity-badge" style="background: ' + severityColors[issue.severity] + '20; color: ' + severityColors[issue.severity] + ';">' + issue.severity + '</span><span class="issue-title">' + icon + ' ' + issue.title + '</span><span class="issue-location">' + issue.file_path + ':' + issue.line_start + '</span><span class="toggle-icon">▼</span></div><div class="issue-body"><p class="issue-description">' + issue.description + '</p>' + snippet_html + fix_html + '</div>';
+
+                container.appendChild(card);
+            });
+        }
+
+        function toggleIssue(header) {
+            const card = header.closest('.issue-card');
+            card.classList.toggle('expanded');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderIssues(btn.dataset.filter);
+            });
+        });
+
+        renderSeverityChart();
+        renderIssues();
+    </script>
+</body>
+</html>
